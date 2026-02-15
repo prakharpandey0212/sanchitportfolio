@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanchit Jouhri | Visual & VFX Artist</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Orbitron:wght@400;700;900&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* --- CORE VARIABLES --- */
+        :root {
+            --bg-color: #050505;
+            --accent-purple: #b026ff;
+            --accent-cyan: #00f2ea;
+            --text-main: #ffffff;
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --radius-xl: 30px;
+            --radius-md: 15px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        
+        html { scroll-behavior: smooth; overflow-x: hidden; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor-dot, .cursor-outline {
+            position: fixed; top: 0; left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999; pointer-events: none;
+        }
+        .cursor-dot { width: 8px; height: 8px; background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); }
+        .cursor-outline {
+            width: 40px; height: 40px; border: 1px solid var(--accent-purple);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        body:hover .cursor-outline.hovered {
+            width: 70px; height: 70px; background: rgba(176, 38, 255, 0.1);
+            border-color: var(--accent-cyan); mix-blend-mode: screen;
+        }
+
+        /* --- AMBIENT GLOW --- */
+        .ambient-glow {
+            position: fixed; width: 600px; height: 600px; border-radius: 50%;
+            filter: blur(120px); z-index: -1; opacity: 0.2;
+            animation: float-glow 10s infinite alternate ease-in-out; pointer-events: none;
+        }
+        .glow-1 { top: -10%; left: -10%; background: var(--accent-purple); }
+        .glow-2 { bottom: 10%; right: -10%; background: var(--accent-cyan); animation-delay: 5s; }
+        @keyframes float-glow { 0% { transform: translate(0, 0); } 100% { transform: translate(50px, 50px); } }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 50px; position: fixed; width: 100%; top: 0; z-index: 1000;
+            backdrop-filter: blur(15px); background: rgba(0,0,0,0.6);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .logo { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 24px; letter-spacing: 2px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-item {
+            text-decoration: none; color: #aaa; font-size: 14px; text-transform: uppercase;
+            letter-spacing: 1px; transition: 0.3s;
+        }
+        .nav-item:hover, .nav-item.active { color: var(--accent-cyan); text-shadow: 0 0 10px var(--accent-cyan); }
+
+        /* --- HERO SECTION --- */
+        .hero-container {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding-top: 80px; perspective: 1000px;
+        }
+        .dashboard-card {
+            width: 90vw; max-width: 1200px; min-height: 70vh;
+            background: rgba(15, 15, 15, 0.7); border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl); padding: 50px;
+            position: relative; display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(20px); box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transform-style: preserve-3d; transition: transform 0.1s ease-out;
+        }
+        .hero-text { z-index: 2; }
+        .hero-name {
+            font-family: 'Orbitron', sans-serif; font-size: 5vw; line-height: 0.9;
+            font-weight: 900; text-transform: uppercase; color: white; position: relative;
+        }
+        .hero-name::before {
+            content: attr(data-text); position: absolute; left: 2px; text-shadow: -1px 0 #ff00c1;
+            top:0; color: white; overflow: hidden; clip: rect(0,900px,0,0);
+            animation: glitch 2.5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch {
+            0% { clip: rect(44px, 9999px, 56px, 0); }
+            5% { clip: rect(12px, 9999px, 81px, 0); }
+            100% { clip: rect(66px, 9999px, 14px, 0); }
+        }
+        
+        .hero-img-box {
+            width: 350px; height: 350px; border-radius: 50%; overflow: hidden;
+            border: 2px solid var(--accent-purple); box-shadow: 0 0 40px rgba(176, 38, 255, 0.3);
+            position: relative;
+        }
+        .hero-img-box img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- SECTIONS & STAIRS --- */
+        .section-header {
+            width: 90vw; margin: 10vh auto 5vh; display: flex; align-items: center; gap: 20px;
+        }
+        .section-pill {
+            background: var(--accent-cyan); color: #000; padding: 5px 20px;
+            border-radius: 20px; font-weight: 900; font-family: 'Orbitron';
+        }
+        .section-title { font-family: 'Orbitron'; font-size: 24px; color: #fff; }
+        .section-line { height: 1px; background: var(--glass-border); flex-grow: 1; }
+
+        .stairs-container {
+            width: 90vw; margin: 0 auto; position: relative;
+            display: flex; flex-direction: column; gap: 80px; padding: 40px 0;
+        }
+        .scroll-track {
+            position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+            background: rgba(255, 255, 255, 0.1); transform: translateX(-50%);
+        }
+        .scroll-fill {
+            width: 100%; height: 0%; 
+            background: linear-gradient(180deg, var(--accent-purple), var(--accent-cyan));
+            box-shadow: 0 0 15px var(--accent-cyan); position: relative;
+        }
+        .scroll-star {
+            position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 50%);
+            font-size: 20px; color: #fff; text-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        /* --- SPOTLIGHT CARD --- */
+        .glass-card {
+            width: 45%; background: rgba(20, 20, 20, 0.6);
+            border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+            padding: 20px; position: relative; display: flex; overflow: hidden;
+            transition: transform 0.3s;
+        }
+        /* Spotlight Logic */
+        .glass-card::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: var(--radius-md); padding: 1px;
+            background: radial-gradient(800px circle at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.4), transparent 40%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; opacity: 0; transition: opacity 0.5s;
+        }
+        .glass-card:hover::before { opacity: 1; }
+        .glass-card:hover { transform: translateY(-5px); box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
+
+        .step-left { align-self: flex-start; margin-right: 50%; flex-direction: row; }
+        .step-right { align-self: flex-end; margin-left: 50%; flex-direction: row-reverse; }
+
+        .card-text { width: 50%; padding: 20px; display: flex; flex-direction: column; justify-content: center; z-index: 2; }
+        .card-img-box { width: 50%; height: 250px; overflow: hidden; border-radius: 10px; }
+        .card-img-box img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; filter: grayscale(30%); }
+        .glass-card:hover .card-img-box img { transform: scale(1.1); filter: grayscale(0%); }
+
+        .project-num {
+            background: var(--accent-purple); color: #fff; width: 25px; height: 25px;
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold;
+        }
+
+        /* --- ABOUT SECTION --- */
+        .about-section {
+            width: 90vw; margin: 0 auto; background: #0f0f0f;
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            padding: 60px; position: relative; border-top: 1px solid var(--glass-border);
+        }
+        .profile-container { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
+        .profile-left {
+            flex: 1; min-width: 300px; background: rgba(255,255,255,0.03);
+            padding: 30px; border-radius: 20px; border: 1px solid var(--glass-border); text-align: center;
+        }
+        .profile-right { flex: 2; min-width: 300px; display: flex; flex-direction: column; gap: 20px; }
+        
+        .skill-pill {
+            background: transparent; border: 1px solid var(--accent-cyan); color: var(--accent-cyan);
+            padding: 5px 15px; border-radius: 20px; font-size: 12px; display: inline-block; margin: 5px;
+            transition: 0.3s;
+        }
+        .skill-pill:hover { background: var(--accent-cyan); color: #000; }
+        
+        .resume-block {
+            background: rgba(255,255,255,0.03); padding: 25px; border-radius: 15px;
+            border-left: 3px solid var(--accent-purple); position: relative; overflow: hidden;
+        }
+
+        /* --- FOOTER (Hybrid: Sanchit Content + Mriganko Effects) --- */
+        footer {
+            background: #020202; padding: 80px 0 0; position: relative; overflow: hidden; border-top: 1px solid #222;
+        }
+        .footer-particles {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+        }
+        .f-particle {
+            position: absolute; width: 2px; height: 2px; background: var(--accent-cyan);
+            border-radius: 50%; animation: float-up linear infinite;
+        }
+        @keyframes float-up { 0% { transform: translateY(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-100px); opacity: 0; } }
+        
+        .footer-grid {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+            max-width: 1200px; margin: 0 auto; position: relative; z-index: 2; padding-bottom: 50px;
+        }
+        .footer-col h4 { color: #fff; margin-bottom: 20px; font-family: 'Orbitron'; font-size: 16px; }
+        .footer-links li { list-style: none; margin-bottom: 10px; }
+        .footer-links a { text-decoration: none; color: #888; font-size: 14px; transition: 0.3s; }
+        .footer-links a:hover { color: var(--accent-cyan); padding-left: 5px; }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.1); padding: 30px 0;
+            display: flex; justify-content: space-between; align-items: center;
+            max-width: 1200px; margin: 0 auto; position: relative; z-index: 2;
+        }
+        .social-row { display: flex; gap: 15px; }
+        .social-btn {
+            width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.1);
+            display: flex; justify-content: center; align-items: center; color: #fff; transition: 0.3s;
+        }
+        .social-btn:hover { background: var(--accent-purple); transform: scale(1.1); }
+
+        /* Utils */
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 1s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .hero-container { padding-top: 120px; display: block; }
+            .dashboard-card { flex-direction: column-reverse; width: 95vw; height: auto; margin: 0 auto; transform: none !important; }
+            .hero-img-box { margin-bottom: 30px; width: 200px; height: 200px; }
+            .glass-card { width: 100%; margin: 0 !important; flex-direction: column !important; }
+            .card-text, .card-img-box { width: 100%; }
+            .stairs-container { gap: 30px; }
+            .scroll-track { display: none; }
+            .footer-grid { grid-template-columns: 1fr; text-align: center; }
+            .social-row { justify-content: center; margin-top: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot" id="cursor-dot"></div>
+    <div class="cursor-outline" id="cursor-outline"></div>
+
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <nav class="navbar">
+        <div class="logo hover-target">SANCHIT.</div>
+        <div class="nav-links">
+            <div style="font-size:20px; color:white; cursor:pointer;" class="hover-target">≡</div> 
+            <a href="#hero-section" class="nav-item active hover-target">Home</a>
+            <a href="#aboutSection" class="nav-item hover-target">About Me</a>
+            <a href="#poster" class="nav-item hover-target">Poster</a>
+            <a href="#interiorSection" class="nav-item hover-target">Interior</a>
+        </div>
+        <button class="btn-talk hover-target" onclick="window.location.href='mailto:sanchit.jouhri@gmail.com'">// CONTACT</button>
+    </nav>
+
+    <div class="hero-container" id="hero-section">
+        <div class="dashboard-card" id="hero-tilt">
+            <div class="hero-text">
+                <p style="color:var(--accent-purple); letter-spacing:3px; font-weight:bold; margin-bottom:10px;">VISUAL ARTIST</p>
+                <div style="position:relative; margin-bottom:20px;">
+                    <h1 class="hero-name" data-text="SANCHIT">SANCHIT</h1>
+                    <h1 class="hero-name" data-text="JOUHRI" style="color:transparent; -webkit-text-stroke: 1px #fff; margin-top:-10px;">JOUHRI</h1>
+                </div>
+                <p style="color:#aaa; max-width:400px; line-height:1.6; margin-bottom:30px;">
+                    Bridging the gap between traditional compositing and neural rendering. Specializing in high-fidelity VFX and seamless AI integration.
+                </p>
+                <div style="display:flex; gap:20px;">
+                    <div style="border:1px solid #fff; padding:5px 20px; border-radius:30px; font-size:12px;" class="hover-target">GRAPHIC DESIGN</div>
+                    <div style="border:1px solid #fff; padding:5px 20px; border-radius:30px; font-size:12px;" class="hover-target">INTERIOR</div>
+                </div>
+            </div>
+            
+            <div class="hero-img-box hover-target">
+                <img src="image.png" alt="Sanchit Jouhri">
+            </div>
+        </div>
+    </div>
+
+    <div class="section-header reveal" id="poster">
+        <span class="section-pill">01</span>
+        <span class="section-title">POSTER COLLECTION</span>
+        <div class="section-line"></div>
+    </div>
+
+    <div class="stairs-container">
+        <div class="scroll-track"><div class="scroll-fill" id="posterScroll"><div class="scroll-star">✦</div></div></div>
+
+        <div class="glass-card step-left reveal spotlight-card hover-target">
+            <div class="card-text">
+                <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                    <div class="project-num">1</div>
+                    <span style="color:var(--accent-cyan); font-weight:bold; font-size:12px;">SPORTSWEAR</span>
+                </div>
+                <h3 style="font-family:'Orbitron'; font-size:20px; margin-bottom:5px;">Nike Campaign</h3>
+                <p style="color:#aaa; font-size:13px;">"Just Do It" - A dynamic, motion-centric ad design focusing on speed and agility.</p>
+            </div>
+            <div class="card-img-box">
+                <img src="nike.png" alt="Nike Poster">
+            </div>
+        </div>
+
+        <div class="glass-card step-right reveal spotlight-card hover-target">
+            <div class="card-text">
+                <div style="display:flex; gap:10px; align-items:center; justify-content:flex-end; margin-bottom:10px;">
+                    <span style="color:var(--accent-cyan); font-weight:bold; font-size:12px;">PRODUCT DESIGN</span>
+                    <div class="project-num">2</div>
+                </div>
+                <h3 style="font-family:'Orbitron'; font-size:20px; margin-bottom:5px; text-align:right;">Unleash Sound</h3>
+                <p style="color:#aaa; font-size:13px; text-align:right;">High-fidelity 3D product visualization for premium audio gear.</p>
+            </div>
+            <div class="card-img-box">
+                <img src="headphone.png" alt="Headphone Poster">
+            </div>
+        </div>
+
+        <div class="glass-card step-left reveal spotlight-card hover-target">
+            <div class="card-text">
+                <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                    <div class="project-num">3</div>
+                    <span style="color:var(--accent-cyan); font-weight:bold; font-size:12px;">THUMBNAIL ART</span>
+                </div>
+                <h3 style="font-family:'Orbitron'; font-size:20px; margin-bottom:5px;">The Ranveer Show</h3>
+                <p style="color:#aaa; font-size:13px;">Viral thumbnail composition for TRS Ep. 300 featuring Sanjay Dutt.</p>
+            </div>
+            <div class="card-img-box">
+                <img src="podcast.png" alt="Podcast Poster">
+            </div>
+        </div>
+
+        <div class="glass-card step-right reveal spotlight-card hover-target">
+            <div class="card-text">
+                <div style="display:flex; gap:10px; align-items:center; justify-content:flex-end; margin-bottom:10px;">
+                    <span style="color:var(--accent-cyan); font-weight:bold; font-size:12px;">FASHION BRANDING</span>
+                    <div class="project-num">4</div>
+                </div>
+                <h3 style="font-family:'Orbitron'; font-size:20px; margin-bottom:5px; text-align:right;">Regal Footwear</h3>
+                <p style="color:#aaa; font-size:13px; text-align:right;">Effortlessly Elegant. Luxury footwear social media creative.</p>
+            </div>
+            <div class="card-img-box">
+                <img src="shoes.png" alt="Regal Poster">
+            </div>
+        </div>
+    </div>
+
+    <div class="section-header reveal" id="interiorSection">
+        <span class="section-pill">02</span>
+        <span class="section-title">INTERIOR DESIGN</span>
+        <div class="section-line"></div>
+    </div>
+
+    <div class="stairs-container">
+        <div class="scroll-track"><div class="scroll-fill" id="interiorScroll"><div class="scroll-star">✦</div></div></div>
+
+        <div class="glass-card step-left reveal spotlight-card hover-target">
+            <div class="card-text">
+                <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                    <div class="project-num">A</div>
+                    <span style="color:var(--accent-cyan); font-weight:bold; font-size:12px;">RESIDENTIAL</span>
+                </div>
+                <h3 style="font-family:'Orbitron'; font-size:20px; margin-bottom:5px;">Serene Haven</h3>
+                <p style="color:#aaa; font-size:13px;">A cozy master bedroom blending pastel tones with warm ambient cove lighting.</p>
+            </div>
+            <div class="card-img-box">
+                <img src="bedroom.png" alt="Bedroom Interior">
+            </div>
+        </div>
+
+        <div class="glass-card step-right reveal spotlight-card hover-target">
+            <div class="card-text">
+                <div style="display:flex; gap:10px; align-items:center; justify-content:flex-end; margin-bottom:10px;">
+                    <span style="color:var(--accent-cyan); font-weight:bold; font-size:12px;">LUXURY LIVING</span>
+                    <div class="project-num">B</div>
+                </div>
+                <h3 style="font-family:'Orbitron'; font-size:20px; margin-bottom:5px; text-align:right;">Earthy Elegance</h3>
+                <p style="color:#aaa; font-size:13px; text-align:right;">Monochromatic earth tones creating a grounded, spacious contemporary lounge.</p>
+            </div>
+            <div class="card-img-box">
+                <img src="living.png" alt="Living Room Interior">
+            </div>
+        </div>
+
+        <div class="glass-card step-left reveal spotlight-card hover-target">
+            <div class="card-text">
+                <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+                    <div class="project-num">C</div>
+                    <span style="color:var(--accent-cyan); font-weight:bold; font-size:12px;">COMMERCIAL</span>
+                </div>
+                <h3 style="font-family:'Orbitron'; font-size:20px; margin-bottom:5px;">The Tech Hub</h3>
+                <p style="color:#aaa; font-size:13px;">Ergonomic workspace designed for focus, featuring natural light integration.</p>
+            </div>
+            <div class="card-img-box">
+                <img src="class.png" alt="Office Interior">
+            </div>
+        </div>
+
+        <div class="glass-card step-right reveal spotlight-card hover-target">
+            <div class="card-text">
+                <div style="display:flex; gap:10px; align-items:center; justify-content:flex-end; margin-bottom:10px;">
+                    <span style="color:var(--accent-cyan); font-weight:bold; font-size:12px;">WELLNESS</span>
+                    <div class="project-num">D</div>
+                </div>
+                <h3 style="font-family:'Orbitron'; font-size:20px; margin-bottom:5px; text-align:right;">Noir Retreat</h3>
+                <p style="color:#aaa; font-size:13px; text-align:right;">A moody, textured sanctuary designed for deep relaxation and sensory calm.</p>
+            </div>
+            <div class="card-img-box">
+                <img src="bath.png" alt="Spa Interior">
+            </div>
+        </div>
+    </div>
+
+    <div class="section-header reveal" id="aboutSection">
+        <span class="section-pill">03</span>
+        <span class="section-title">ABOUT ME</span>
+        <div class="section-line"></div>
+    </div>
+
+    <div class="about-section">
+        <div class="profile-container">
+            <div class="profile-left reveal hover-target">
+                <div style="width:120px; height:120px; border-radius:50%; overflow:hidden; border:3px solid rgba(255,255,255,0.2); margin:0 auto 20px;">
+                    <img src="image.png" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+                <h2 style="font-family:'Orbitron'; font-size:22px; margin-bottom:5px;">SANCHIT JOUHRI</h2>
+                <div style="color:var(--accent-cyan); font-size:12px; margin-bottom:20px;">INTERIOR DESIGNER & VISUAL ARTIST</div>
+                <p style="font-size:13px; color:#aaa; line-height:1.6; margin-bottom:20px;">
+                    I am Dedicated and hardworking with internal drive to deliver. I specialize in 3D Interior design according to the client's need.
+                </p>
+                <div style="display:flex; flex-wrap:wrap; justify-content:center;">
+                    <span class="skill-pill">ADOBE PHOTOSHOP</span>
+                    <span class="skill-pill">ADOBE ILLUSTRATOR</span>
+                    <span class="skill-pill">AUTODESK 3DS MAX</span>
+                    <span class="skill-pill">COREL DRAW</span>
+                </div>
+            </div>
+
+            <div class="profile-right reveal">
+                <div class="resume-block hover-target">
+                    <h3 style="font-family:'Orbitron'; font-size:18px; margin-bottom:15px;">EDUCATION</h3>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <strong style="color:var(--accent-purple);">BSC. in Media Graphics and Animation</strong>
+                        <span style="background:#222; padding:2px 8px; border-radius:5px; font-size:12px;">2023 - 2027</span>
+                    </div>
+                    <div style="font-size:13px; color:#888;">YCMOU</div>
+                    <div style="width:100%; height:1px; background:rgba(255,255,255,0.1); margin:15px 0;"></div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <strong style="color:var(--accent-purple);">Elementary School</strong>
+                        <span style="background:#222; padding:2px 8px; border-radius:5px; font-size:12px;">2007 - 2022</span>
+                    </div>
+                </div>
+
+                <div class="resume-block hover-target" style="margin-top:20px;">
+                    <h3 style="font-family:'Orbitron'; font-size:18px; margin-bottom:15px;">CONTACT</h3>
+                    <div style="font-size:13px; color:#aaa; display:flex; flex-direction:column; gap:10px;">
+                        <div><i class="fas fa-map-marker-alt" style="width:20px;"></i> D-1/274 Sector-F Jankipuram Lucknow</div>
+                        <div><i class="fas fa-phone" style="width:20px;"></i> +91 9918691444</div>
+                        <div><i class="fas fa-envelope" style="width:20px;"></i> sanchit.jouhri@gmail.com</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-particles" id="footer-particles"></div>
+        
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo" style="margin-bottom:20px;">SANCHIT.</div>
+                <p style="color:#666; font-size:13px; line-height:1.6;">Creating visual narratives through code and design. Based in Lucknow, India.</p>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <ul class="footer-links">
+                    <li><a href="#" class="hover-target">Templates</a></li>
+                    <li><a href="#" class="hover-target">Work</a></li>
+                    <li><a href="#" class="hover-target">Process</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <ul class="footer-links">
+                    <li><a href="#" class="hover-target">Updates</a></li>
+                    <li><a href="#" class="hover-target">Pricing</a></li>
+                    <li><a href="#" class="hover-target">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul class="footer-links">
+                    <li><a href="#" class="hover-target">Terms</a></li>
+                    <li><a href="#" class="hover-target">Privacy</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div style="color:#555; font-size:12px;">Ltd © 2026. All Rights Reserved</div>
+            <div class="social-row">
+                <a href="#" class="social-btn hover-target"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="#" class="social-btn hover-target"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="social-btn hover-target"><i class="fa-brands fa-tiktok"></i></a>
+                <a href="#" class="social-btn hover-target"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. CURSOR ---
+        const cursorDot = document.getElementById('cursor-dot');
+        const cursorOutline = document.getElementById('cursor-outline');
+        const hoverTargets = document.querySelectorAll('.hover-target');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            cursorOutline.animate({ left: `${posX}px`, top: `${posY}px` }, { duration: 500, fill: "forwards" });
+        });
+
+        hoverTargets.forEach(target => {
+            target.addEventListener('mouseenter', () => cursorOutline.classList.add('hovered'));
+            target.addEventListener('mouseleave', () => cursorOutline.classList.remove('hovered'));
+        });
+
+        // --- 2. 3D TILT ---
+        const heroCard = document.getElementById('hero-tilt');
+        const heroContainer = document.querySelector('.hero-container');
+        if(window.innerWidth > 768) {
+            heroContainer.addEventListener('mousemove', (e) => {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+                heroCard.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            });
+            heroContainer.addEventListener('mouseleave', () => { heroCard.style.transform = `rotateY(0deg) rotateX(0deg)`; });
+        }
+
+        // --- 3. SPOTLIGHT ---
+        document.querySelectorAll('.spotlight-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        // --- 4. SCROLL ANIMATIONS ---
+        gsap.registerPlugin(ScrollTrigger);
+        document.querySelectorAll('.reveal').forEach(element => {
+            gsap.to(element, {
+                scrollTrigger: { trigger: element, start: "top 85%", toggleClass: "active" }
+            });
+        });
+
+        // Scroll Bar Logic
+        function updateScroll(barId, containerClass) {
+            const container = document.querySelector(containerClass); // Only selects first, need Logic for multiple
+        }
+        
+        // Custom Scroll logic for multiple stairs containers
+        window.addEventListener("scroll", () => {
+            document.querySelectorAll('.stairs-container').forEach(container => {
+                const bar = container.querySelector('.scroll-fill');
+                if(!bar) return;
+                
+                const containerTop = container.offsetTop;
+                const containerHeight = container.offsetHeight;
+                const windowHeight = window.innerHeight;
+                const scrollY = window.scrollY;
+
+                const startPoint = containerTop - (windowHeight / 2);
+                const endPoint = containerTop + containerHeight - (windowHeight / 2);
+                const totalDistance = endPoint - startPoint;
+                const scrolled = scrollY - startPoint;
+
+                let percentage = 0;
+                if (scrolled > 0) percentage = (scrolled / totalDistance) * 100;
+                if (percentage > 100) percentage = 100;
+                bar.style.height = percentage + "%";
+            });
+        });
+
+        // --- 5. FOOTER PARTICLES ---
+        const footerContainer = document.getElementById('footer-particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('f-particle');
+            const size = Math.random() * 3 + 1;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            particle.style.animationDelay = `${Math.random() * 5}s`;
+            footerContainer.appendChild(particle);
+        }
+    </script>
+</body>
+</html>
